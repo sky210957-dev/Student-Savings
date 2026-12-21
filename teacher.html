@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบออมทรัพย์นักเรียน – สำหรับคุณครู</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container teacher-container">
+  <header>
+    <h1>👩‍🏫 ระบบออมทรัพย์นักเรียน</h1>
+    <p>สำหรับคุณครู – บันทึกการออมและการถอน</p>
+  </header>
+
+  <div class="card" id="teacherFormCard">
+    <div class="field">
+      <label for="depositorName">1. ชื่อนักเรียนผู้ฝาก</label>
+      <input type="text" id="depositorName" placeholder="เช่น กอไก่ ขอไข่" autocomplete="off">
+      <div class="balance-hint" id="balanceHint"></div>
+      <div class="field-error" id="errName">กรุณาใส่ข้อมูล</div>
+    </div>
+
+    <div class="field">
+      <label>2. ประเภท</label>
+      <div class="type-toggle">
+        <button type="button" class="type-btn" id="btnSave" onclick="selectType('deposit')">💰 ออม</button>
+        <button type="button" class="type-btn" id="btnWithdraw" onclick="selectType('withdraw')">💸 ถอน</button>
+      </div>
+      <div class="field-error" id="errType">กรุณาเลือก ออม หรือ ถอน</div>
+    </div>
+
+    <div class="field">
+      <label for="amount">3. จำนวนเงิน (บาท)</label>
+      <input type="number" id="amount" min="0" step="0.01" placeholder="0.00">
+      <div class="field-error" id="errAmount">กรุณาใส่ข้อมูล</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="handleConfirm()">✅ ยืนยัน</button>
+    <div class="success-msg" id="successMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="history-title">📋 รายการล่าสุด (10 รายการ)</div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/teacher.js"></script>
+</body>
+</html>

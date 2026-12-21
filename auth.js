@@ -1,6 +1,6 @@
 // ---------- สลับหน้า ----------
 function hideAllPages() {
-  ['signupPage','loginPage','appPage','settingsPanel']
+  ['signupPage','loginPage','appPage']
     .forEach(id => document.getElementById(id).classList.add('hidden'));
 }
 function showSignup() {
@@ -17,7 +17,33 @@ function showApp() {
   document.getElementById('userDisplay').textContent =
     `${currentUser.first} ${currentUser.last}`;
   loadUserData();
+  goToPage('overview');
   renderAll();
+}
+
+// ---------- เปลี่ยนหน้าภายในแอป ----------
+function goToPage(page) {
+  // ซ่อนทุก section
+  document.querySelectorAll('.page-section')
+    .forEach(el => el.classList.add('hidden'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.remove('hidden');
+
+  // ไฮไลต์ nav
+  document.querySelectorAll('.nav-btn[data-page]')
+    .forEach(btn => btn.classList.remove('active'));
+  const activeBtn = document.querySelector(`.nav-btn[data-page="${page}"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+
+  // อัปเดตชื่อในหน้าตั้งค่า
+  if (page === 'settings' && currentUser) {
+    const el = document.getElementById('settingsName');
+    if (el) el.textContent = `${currentUser.first} ${currentUser.last}`;
+  }
+  // รีเฟรชตารางเมื่อเปิดหน้า ledger
+  if (page === 'ledger') renderLedger();
+  // รีเฟรชรายชื่อเมื่อเปิดหน้า overview
+  if (page === 'overview') renderStudents();
 }
 
 // ---------- ฟอร์มสมัคร ----------
@@ -104,15 +130,7 @@ function handleLogin() {
   showApp();
 }
 
-// ---------- ตั้งค่า / ออก ----------
-function openSettings() {
-  document.getElementById('settingsName').textContent =
-    `${currentUser.first} ${currentUser.last}`;
-  document.getElementById('settingsPanel').classList.remove('hidden');
-}
-function closeSettings() {
-  document.getElementById('settingsPanel').classList.add('hidden');
-}
+// ---------- ลงชื่อออก ----------
 function handleLogout() {
   currentUser = null;
   state = { students: [], transactions: [] };
@@ -130,6 +148,8 @@ function addStudent() {
   document.getElementById('studentName').value = '';
   document.getElementById('studentClass').value = '';
   renderAll();
+  // สลับไปหน้าภาพรวมให้เห็นผลลัพธ์
+  goToPage('overview');
 }
 function deleteStudent(id) {
   const s = findStudent(id);
@@ -222,17 +242,14 @@ function renderSummary() {
 }
 
 function renderSelects() {
-  const ids = ['ledgerStudent'];
-  const prev = {};
-  ids.forEach(id => { prev[id] = document.getElementById(id).value; });
+  const prev = document.getElementById('ledgerStudent').value;
   const optionsAll = state.students.length
     ? state.students.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')
     : '';
   document.getElementById('ledgerStudent').innerHTML =
     '<option value="all">นักเรียนทุกคน</option>' + optionsAll;
-  if (prev.ledgerStudent === 'all' ||
-      state.students.some(s => s.id === prev.ledgerStudent)) {
-    document.getElementById('ledgerStudent').value = prev.ledgerStudent;
+  if (prev === 'all' || state.students.some(s => s.id === prev)) {
+    document.getElementById('ledgerStudent').value = prev;
   }
 }
 

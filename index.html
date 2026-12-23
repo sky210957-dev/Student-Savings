@@ -8,66 +8,72 @@
 </head>
 <body>
 
+<!-- ========== หน้าแรก (Welcome) ========== -->
+<div id="welcomePage" class="welcome-page">
+  <div class="welcome-content">
+    <h1 class="welcome-title">🏦 ระบบออมทรัพย์นักเรียน</h1>
+    <p class="welcome-question rainbow-border">มีบัญชีหรือยัง กดปุ่มนี้สิ</p>
+    <div class="arrow">⬇</div>
+    <button class="btn-oval-red" onclick="showSignup()">สมัครสมาชิก</button>
+    <button class="btn-oval-red" onclick="showLogin()">ลงชื่อเข้าใช้</button>
+  </div>
+</div>
+
 <!-- ========== หน้าสมัครสมาชิก ========== -->
 <div id="signupPage" class="auth-page hidden">
   <div class="auth-card">
-    <div class="auth-logo">🏦</div>
-    <h1>ระบบออมทรัพย์นักเรียน</h1>
-    <p class="auth-sub">สมัครสมาชิกครั้งแรก</p>
-
+    <h1>สมัครสมาชิก</h1>
     <div class="field">
       <label for="suFirst">ชื่อ</label>
-      <input type="text" id="suFirst" placeholder="เช่น สมชาย">
-      <div class="field-error" id="errSuFirst">กรุณากรอกข้อมูล</div>
+      <input type="text" id="suFirst" placeholder="กรอกชื่อ">
+      <div class="field-error" id="errSuFirst">กรุณากรอกข้อมูลช่องนี้</div>
     </div>
     <div class="field">
       <label for="suLast">นามสกุล</label>
-      <input type="text" id="suLast" placeholder="เช่น ใจดี">
-      <div class="field-error" id="errSuLast">กรุณากรอกข้อมูล</div>
+      <input type="text" id="suLast" placeholder="กรอกนามสกุล">
+      <div class="field-error" id="errSuLast">กรุณากรอกข้อมูลช่องนี้</div>
     </div>
     <div class="field">
-      <label for="suPin">รหัสผ่าน (ตัวเลข 4 หลัก)</label>
+      <label for="suPin">ตั้งรหัส (ตัวเลข 4 หลัก)</label>
       <input type="password" id="suPin" maxlength="4" inputmode="numeric" placeholder="••••">
-      <div class="field-error" id="errSuPin">กรุณากรอกข้อมูล</div>
+      <div class="field-error" id="errSuPin">กรุณากรอกข้อมูลช่องนี้</div>
     </div>
-
-    <button class="btn btn-primary btn-block" onclick="handleSignup()">สมัคร</button>
-    <div class="switch-link">มีบัญชีแล้ว? <a onclick="showLogin()">ลงชื่อเข้าใช้</a></div>
+    <button class="btn-oval-red full" onclick="handleSignup()">สมัคร</button>
+    <div class="switch-link">
+      <a onclick="showWelcome()">← กลับหน้าแรก</a>
+    </div>
   </div>
 </div>
 
 <!-- ========== หน้าลงชื่อเข้าใช้ ========== -->
 <div id="loginPage" class="auth-page hidden">
   <div class="auth-card">
-    <div class="auth-logo">🏦</div>
-    <h1>ระบบออมทรัพย์นักเรียน</h1>
-    <p class="auth-sub">ลงชื่อเข้าใช้</p>
-
+    <h1>ลงชื่อเข้าใช้</h1>
     <div class="field">
       <label for="liFirst">ชื่อ</label>
-      <input type="text" id="liFirst" placeholder="ชื่อ">
+      <input type="text" id="liFirst" placeholder="กรอกชื่อ">
       <div class="field-error" id="errLiFirst">กรุณากรอกข้อมูล</div>
     </div>
     <div class="field">
       <label for="liLast">นามสกุล</label>
-      <input type="text" id="liLast" placeholder="นามสกุล">
+      <input type="text" id="liLast" placeholder="กรอกนามสกุล">
       <div class="field-error" id="errLiLast">กรุณากรอกข้อมูล</div>
     </div>
     <div class="field">
-      <label for="liPin">รหัสผ่าน (ตัวเลข 4 หลัก)</label>
+      <label for="liPin">ใส่รหัส</label>
       <input type="password" id="liPin" maxlength="4" inputmode="numeric" placeholder="••••">
       <div class="field-error" id="errLiPin">กรุณากรอกข้อมูล</div>
     </div>
-
-    <div class="form-error" id="loginFormError">ชื่อ, นามสกุล หรือรหัสผ่านไม่ถูกต้อง</div>
-    <button class="btn btn-primary btn-block" onclick="handleLogin()">ลงชื่อเข้าใช้</button>
-    <div class="switch-link">ยังไม่มีบัญชี? <a onclick="showSignup()">สมัครสมาชิก</a></div>
+    <div class="form-error" id="loginFormError">ชื่อ, นามสกุล หรือรหัสไม่ถูกต้อง</div>
+    <button class="btn-oval-red full" onclick="handleLogin()">ลงชื่อเข้าใช้</button>
+    <div class="switch-link">
+      <a onclick="showWelcome()">← กลับหน้าแรก</a>
+    </div>
   </div>
 </div>
 
 <!-- ========== หน้าหลัก (หลังเข้าใช้) ========== -->
 <div id="appPage" class="hidden">
-  <!-- แถบเมนูด้านบน -->
   <nav class="app-nav">
     <div class="nav-brand">🏦 ระบบออมทรัพย์นักเรียน</div>
     <div class="nav-links">
@@ -80,109 +86,51 @@
   </nav>
 
   <div class="app-container">
-    <div class="welcome-bar">
-      สวัสดี, <strong id="userDisplay"></strong> 👋
-    </div>
+    <div class="welcome-bar">สวัสดี, <strong id="userDisplay"></strong> 👋</div>
 
-    <!-- ===== หน้า: ภาพรวม ===== -->
     <section id="page-overview" class="page-section">
-      <div class="page-head">
-        <h2>📊 ภาพรวม</h2>
-        <p>สรุปข้อมูลการออมทั้งหมด</p>
-      </div>
+      <div class="page-head"><h2>📊 ภาพรวม</h2><p>สรุปข้อมูลการออมทั้งหมด</p></div>
       <div class="summary-grid">
-        <div class="stat">
-          <div class="stat-icon">🧑‍🎓</div>
-          <div class="stat-label">จำนวนนักเรียน</div>
-          <div class="stat-value" id="statStudents">0</div>
-        </div>
-        <div class="stat">
-          <div class="stat-icon">💰</div>
-          <div class="stat-label">ยอดออมรวม</div>
-          <div class="stat-value" id="statTotal">0 ฿</div>
-        </div>
-        <div class="stat">
-          <div class="stat-icon">📜</div>
-          <div class="stat-label">จำนวนรายการ</div>
-          <div class="stat-value" id="statTx">0</div>
-        </div>
+        <div class="stat"><div class="stat-icon">🧑‍🎓</div><div class="stat-label">จำนวนนักเรียน</div><div class="stat-value" id="statStudents">0</div></div>
+        <div class="stat"><div class="stat-icon">💰</div><div class="stat-label">ยอดออมรวม</div><div class="stat-value" id="statTotal">0 ฿</div></div>
+        <div class="stat"><div class="stat-icon">📜</div><div class="stat-label">จำนวนรายการ</div><div class="stat-value" id="statTx">0</div></div>
       </div>
-
       <div class="card">
         <h3>🧑‍🎓 ยอดออมของนักเรียน</h3>
-        <div class="toolbar">
-          <input type="text" id="searchStudent" placeholder="🔍 ค้นหาชื่อนักเรียน..." oninput="renderStudents()">
-        </div>
+        <div class="toolbar"><input type="text" id="searchStudent" placeholder="🔍 ค้นหาชื่อนักเรียน..." oninput="renderStudents()"></div>
         <ul class="student-list" id="studentList"></ul>
       </div>
     </section>
 
-    <!-- ===== หน้า: เพิ่มนักเรียน ===== -->
     <section id="page-students" class="page-section hidden">
-      <div class="page-head">
-        <h2>👤 เพิ่มนักเรียน</h2>
-        <p>เพิ่มรายชื่อนักเรียนที่จะบันทึกการออม</p>
-      </div>
+      <div class="page-head"><h2>👤 เพิ่มนักเรียน</h2><p>เพิ่มรายชื่อนักเรียนที่จะบันทึกการออม</p></div>
       <div class="card">
         <div class="form-grid">
-          <div class="field">
-            <label for="studentName">ชื่อ–นามสกุล (ไม่ต้องใส่คำนำหน้า)</label>
-            <input type="text" id="studentName" placeholder="เช่น กอไก่ ขอไข่">
-          </div>
-          <div class="field">
-            <label for="studentClass">ชั้นเรียน</label>
-            <input type="text" id="studentClass" placeholder="เช่น ป.5/1">
-          </div>
+          <div class="field"><label for="studentName">ชื่อ–นามสกุล (ไม่ต้องใส่คำนำหน้า)</label><input type="text" id="studentName" placeholder="เช่น กอไก่ ขอไข่"></div>
+          <div class="field"><label for="studentClass">ชั้นเรียน</label><input type="text" id="studentClass" placeholder="เช่น ป.5/1"></div>
         </div>
-        <div class="actions">
-          <button class="btn btn-primary" onclick="addStudent()">➕ เพิ่มนักเรียน</button>
-        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="addStudent()">➕ เพิ่มนักเรียน</button></div>
       </div>
     </section>
 
-    <!-- ===== หน้า: ดูยอดออมทรัพย์ ===== -->
     <section id="page-ledger" class="page-section hidden">
-      <div class="page-head">
-        <h2>📒 ดูยอดออมทรัพย์</h2>
-        <p>ตารางสมุดบัญชีการออมของนักเรียน</p>
-      </div>
+      <div class="page-head"><h2>📒 ดูยอดออมทรัพย์</h2><p>ตารางสมุดบัญชีการออมของนักเรียน</p></div>
       <div class="card">
-        <div class="toolbar">
-          <select id="ledgerStudent" onchange="renderLedger()">
-            <option value="all">นักเรียนทุกคน</option>
-          </select>
-        </div>
+        <div class="toolbar"><select id="ledgerStudent" onchange="renderLedger()"><option value="all">นักเรียนทุกคน</option></select></div>
         <div style="overflow-x:auto">
           <table class="ledger-table">
-            <thead>
-              <tr>
-                <th>วันที่</th>
-                <th>ชื่อผู้ฝาก</th>
-                <th>ยอดยกยอด (บาท)</th>
-                <th>จำนวนเงินที่ฝาก (บาท)</th>
-                <th>ยอดรวม (บาท)</th>
-                <th>ชื่อผู้รับฝาก</th>
-              </tr>
-            </thead>
+            <thead><tr><th>วันที่</th><th>ชื่อผู้ฝาก</th><th>ยอดยกยอด (บาท)</th><th>จำนวนเงินที่ฝาก (บาท)</th><th>ยอดรวม (บาท)</th><th>ชื่อผู้รับฝาก</th></tr></thead>
             <tbody id="ledgerTable"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ===== หน้า: ตั้งค่า ===== -->
     <section id="page-settings" class="page-section hidden">
-      <div class="page-head">
-        <h2>⚙️ ตั้งค่า</h2>
-        <p>จัดการบัญชีผู้ใช้</p>
-      </div>
+      <div class="page-head"><h2>⚙️ ตั้งค่า</h2><p>จัดการบัญชีผู้ใช้</p></div>
       <div class="card">
-        <p class="settings-info">
-          คุณ <strong id="settingsName"></strong> กำลังใช้งานอยู่
-        </p>
-        <div class="actions">
-          <button class="btn btn-danger" onclick="handleLogout()">🚪 ลงชื่อออก</button>
-        </div>
+        <p class="settings-info">คุณ <strong id="settingsName"></strong> กำลังใช้งานอยู่</p>
+        <div class="actions"><button class="btn btn-danger" onclick="handleLogout()">🚪 ลงชื่อออก</button></div>
       </div>
     </section>
   </div>
@@ -191,11 +139,9 @@
 <script src="js/storage.js"></script>
 <script src="js/auth.js"></script>
 <script>
-  // เริ่มต้นหน้าเว็บหลัก
   loadUsers();
   loadSession();
-  if (currentUser) showApp();
-  else showLogin();
+  if (currentUser) showApp(); else showWelcome();
 </script>
 </body>
 </html>

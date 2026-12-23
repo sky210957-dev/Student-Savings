@@ -1,7 +1,11 @@
 // ---------- สลับหน้า ----------
 function hideAllPages() {
-  ['signupPage','loginPage','appPage']
+  ['welcomePage','signupPage','loginPage','appPage']
     .forEach(id => document.getElementById(id).classList.add('hidden'));
+}
+function showWelcome() {
+  hideAllPages();
+  document.getElementById('welcomePage').classList.remove('hidden');
 }
 function showSignup() {
   hideAllPages(); clearSignupForm();
@@ -23,26 +27,17 @@ function showApp() {
 
 // ---------- เปลี่ยนหน้าภายในแอป ----------
 function goToPage(page) {
-  // ซ่อนทุก section
-  document.querySelectorAll('.page-section')
-    .forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
   const target = document.getElementById('page-' + page);
   if (target) target.classList.remove('hidden');
-
-  // ไฮไลต์ nav
-  document.querySelectorAll('.nav-btn[data-page]')
-    .forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.nav-btn[data-page]').forEach(btn => btn.classList.remove('active'));
   const activeBtn = document.querySelector(`.nav-btn[data-page="${page}"]`);
   if (activeBtn) activeBtn.classList.add('active');
-
-  // อัปเดตชื่อในหน้าตั้งค่า
   if (page === 'settings' && currentUser) {
     const el = document.getElementById('settingsName');
     if (el) el.textContent = `${currentUser.first} ${currentUser.last}`;
   }
-  // รีเฟรชตารางเมื่อเปิดหน้า ledger
   if (page === 'ledger') renderLedger();
-  // รีเฟรชรายชื่อเมื่อเปิดหน้า overview
   if (page === 'overview') renderStudents();
 }
 
@@ -53,7 +48,10 @@ function setFieldError(id, show) {
 }
 function clearSignupForm() {
   ['suFirst','suLast','suPin'].forEach(id => document.getElementById(id).value = '');
-  ['errSuFirst','errSuLast','errSuPin'].forEach(id => setFieldError(id, false));
+  ['errSuFirst','errSuLast','errSuPin'].forEach(id => {
+    setFieldError(id, false);
+    document.getElementById(id).textContent = 'กรุณากรอกข้อมูลช่องนี้';
+  });
 }
 function clearLoginForm() {
   ['liFirst','liLast','liPin'].forEach(id => document.getElementById(id).value = '');
@@ -78,7 +76,7 @@ function handleSignup() {
     pinErrEl.textContent = 'รหัสผ่านต้องเป็นตัวเลข 4 หลัก';
     pinErrEl.classList.add('show');
   } else if (!emptyPin) {
-    pinErrEl.textContent = 'กรุณากรอกข้อมูล';
+    pinErrEl.textContent = 'กรุณากรอกข้อมูลช่องนี้';
   }
   if (emptyFirst || emptyLast || emptyPin || pinInvalid) return;
 
@@ -148,7 +146,6 @@ function addStudent() {
   document.getElementById('studentName').value = '';
   document.getElementById('studentClass').value = '';
   renderAll();
-  // สลับไปหน้าภาพรวมให้เห็นผลลัพธ์
   goToPage('overview');
 }
 function deleteStudent(id) {

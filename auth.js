@@ -1,4 +1,6 @@
-// ---------- สลับหน้า ----------
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
 function hideAllPages() {
   ['welcomePage','signupPage','loginPage','appPage']
     .forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -18,14 +20,11 @@ function showLogin() {
 function showApp() {
   hideAllPages();
   document.getElementById('appPage').classList.remove('hidden');
-  document.getElementById('userDisplay').textContent =
-    `${currentUser.first} ${currentUser.last}`;
+  document.getElementById('userDisplay').textContent = `${currentUser.first} ${currentUser.last}`;
   loadUserData();
-  goToPage('overview');
+  goToPage('lookup');
   renderAll();
 }
-
-// ---------- เปลี่ยนหน้าภายในแอป ----------
 function goToPage(page) {
   document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
   const target = document.getElementById('page-' + page);
@@ -37,11 +36,13 @@ function goToPage(page) {
     const el = document.getElementById('settingsName');
     if (el) el.textContent = `${currentUser.first} ${currentUser.last}`;
   }
-  if (page === 'ledger') renderLedger();
   if (page === 'overview') renderStudents();
+  if (page === 'lookup') renderLookup();
 }
 
-// ---------- ฟอร์มสมัคร ----------
+/* ============================================================
+   AUTH
+   ============================================================ */
 function setFieldError(id, show) {
   const el = document.getElementById(id);
   if (show) el.classList.add('show'); else el.classList.remove('show');
@@ -58,17 +59,14 @@ function clearLoginForm() {
   ['errLiFirst','errLiLast','errLiPin'].forEach(id => setFieldError(id, false));
   document.getElementById('loginFormError').classList.remove('show');
 }
-
 function handleSignup() {
   const first = document.getElementById('suFirst').value.trim();
   const last  = document.getElementById('suLast').value.trim();
   const pin   = document.getElementById('suPin').value.trim();
-
   const emptyFirst = !first, emptyLast = !last, emptyPin = !pin;
   setFieldError('errSuFirst', emptyFirst);
   setFieldError('errSuLast', emptyLast);
   setFieldError('errSuPin', emptyPin);
-
   let pinInvalid = false;
   const pinErrEl = document.getElementById('errSuPin');
   if (!emptyPin && !/^\d{4}$/.test(pin)) {
@@ -79,7 +77,6 @@ function handleSignup() {
     pinErrEl.textContent = 'กรุณากรอกข้อมูลช่องนี้';
   }
   if (emptyFirst || emptyLast || emptyPin || pinInvalid) return;
-
   const exists = users.some(u =>
     u.first.toLowerCase() === first.toLowerCase() &&
     u.last.toLowerCase() === last.toLowerCase()
@@ -90,7 +87,6 @@ function handleSignup() {
     el.classList.add('show');
     return;
   }
-
   const newUser = { id: uid(), first, last, pin };
   users.push(newUser);
   saveUsers();
@@ -98,22 +94,17 @@ function handleSignup() {
   saveSession(newUser.id);
   showApp();
 }
-
-// ---------- ฟอร์มเข้าใช้ ----------
 function handleLogin() {
   const first = document.getElementById('liFirst').value.trim();
   const last  = document.getElementById('liLast').value.trim();
   const pin   = document.getElementById('liPin').value.trim();
-
   ['errLiFirst','errLiLast','errLiPin'].forEach(id => setFieldError(id, false));
   document.getElementById('loginFormError').classList.remove('show');
-
   const emptyFirst = !first, emptyLast = !last, emptyPin = !pin;
   setFieldError('errLiFirst', emptyFirst);
   setFieldError('errLiLast', emptyLast);
   setFieldError('errLiPin', emptyPin);
   if (emptyFirst || emptyLast || emptyPin) return;
-
   const found = users.find(u =>
     u.first.toLowerCase() === first.toLowerCase() &&
     u.last.toLowerCase() === last.toLowerCase() &&
@@ -127,8 +118,6 @@ function handleLogin() {
   saveSession(found.id);
   showApp();
 }
-
-// ---------- ลงชื่อออก ----------
 function handleLogout() {
   currentUser = null;
   state = { students: [], transactions: [] };
@@ -136,7 +125,9 @@ function handleLogout() {
   showLogin();
 }
 
-// ---------- นักเรียน / รายการ ----------
+/* ============================================================
+   STUDENT MANAGEMENT
+   ============================================================ */
 function addStudent() {
   const name = document.getElementById('studentName').value.trim();
   const cls  = document.getElementById('studentClass').value.trim();
@@ -158,7 +149,9 @@ function deleteStudent(id) {
   renderAll();
 }
 
-// ---------- แสดงผล ----------
+/* ============================================================
+   RENDER: ภาพรวม
+   ============================================================ */
 function renderStudents() {
   const q = document.getElementById('searchStudent').value.trim().toLowerCase();
   const list = document.getElementById('studentList');
@@ -184,51 +177,6 @@ function renderStudents() {
       </li>`;
   }).join('');
 }
-
-function renderLedger() {
-  const sel = document.getElementById('ledgerStudent').value;
-  const tbody = document.getElementById('ledgerTable');
-  let txs = [...state.transactions];
-  if (sel !== 'all') txs = txs.filter(t => t.studentId === sel);
-  txs.sort((a, b) => {
-    const da = a.date || '', db = b.date || '';
-    if (da !== db) return da.localeCompare(db);
-    return String(a.id).localeCompare(String(b.id));
-  });
-  if (txs.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="empty">ยังไม่มีรายการ</td></tr>';
-    return;
-  }
-  const running = {};
-  let grandDeposit = 0, grandTotal = 0;
-  const rows = txs.map(t => {
-    const s = findStudent(t.studentId);
-    const name = s ? s.name : '(ถูกลบ)';
-    const prev = running[t.studentId] || 0;
-    const depositAmount = t.type === 'deposit' ? t.amount : 0;
-    const newBal = t.type === 'deposit' ? prev + t.amount : prev - t.amount;
-    running[t.studentId] = newBal;
-    grandDeposit += depositAmount;
-    grandTotal += t.amount;
-    return `
-      <tr>
-        <td>${escapeHtml(formatThaiDate(t.date))}</td>
-        <td>${escapeHtml(name)}</td>
-        <td class="num">${fmt(prev)}</td>
-        <td class="num">${fmt(depositAmount)}</td>
-        <td class="num">${fmt(newBal)}</td>
-        <td>${escapeHtml(t.receiver || '-')}</td>
-      </tr>`;
-  }).join('');
-  tbody.innerHTML = rows + `
-    <tr class="total-row">
-      <td colspan="3">รวม</td>
-      <td class="num">${fmt(grandDeposit)}</td>
-      <td class="num">${fmt(grandTotal)}</td>
-      <td></td>
-    </tr>`;
-}
-
 function renderSummary() {
   const total = state.transactions.reduce(
     (sum, t) => sum + (t.type === 'deposit' ? t.amount : -t.amount), 0
@@ -238,21 +186,78 @@ function renderSummary() {
   document.getElementById('statTx').textContent = state.transactions.length;
 }
 
-function renderSelects() {
-  const prev = document.getElementById('ledgerStudent').value;
-  const optionsAll = state.students.length
-    ? state.students.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')
-    : '';
-  document.getElementById('ledgerStudent').innerHTML =
-    '<option value="all">นักเรียนทุกคน</option>' + optionsAll;
-  if (prev === 'all' || state.students.some(s => s.id === prev)) {
-    document.getElementById('ledgerStudent').value = prev;
+/* ============================================================
+   RENDER: หน้าดูการออม (สมุดฝากออมทรัพย์)
+   ============================================================ */
+function renderLookup() {
+  const q = document.getElementById('lookupName').value.trim().toLowerCase();
+  const tbody = document.getElementById('lookupTable');
+  const hint = document.getElementById('lookupHint');
+
+  let matched = state.students;
+  if (q) {
+    matched = state.students.filter(s => s.name.toLowerCase().includes(q));
   }
+  if (matched.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">ไม่พบชื่อนักเรียนนี้</td></tr>';
+    hint.textContent = '';
+    return;
+  }
+  hint.textContent = q
+    ? `พบ ${matched.length} คน`
+    : `แสดงทั้งหมด ${matched.length} คน (พิมพ์ชื่อเพื่อกรอง)`;
+
+  const ids = new Set(matched.map(s => s.id));
+  let txs = state.transactions.filter(t => ids.has(t.studentId));
+  txs.sort((a, b) => {
+    const da = a.date || '', db = b.date || '';
+    if (da !== db) return da.localeCompare(db);
+    return String(a.id).localeCompare(String(b.id));
+  });
+  if (txs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">ยังไม่มีรายการการออม</td></tr>';
+    return;
+  }
+
+  const running = {};
+  let grandDeposit = 0, grandWithdraw = 0, grandBalance = 0;
+  const rows = txs.map(t => {
+    const s = findStudent(t.studentId);
+    const name = s ? s.name : '(ถูกลบ)';
+    const prev = running[t.studentId] || 0;
+    const isDep = t.type === 'deposit';
+    const dep = isDep ? t.amount : 0;
+    const wd  = isDep ? 0 : t.amount;
+    const bal = isDep ? prev + t.amount : prev - t.amount;
+    running[t.studentId] = bal;
+    grandDeposit += dep;
+    grandWithdraw += wd;
+    grandBalance += bal;
+    return `
+      <tr>
+        <td>${escapeHtml(formatThaiDate(t.date))}</td>
+        <td>${escapeHtml(name)}</td>
+        <td class="num">${fmt(prev)}</td>
+        <td class="num badge-save">${isDep ? fmt(dep) : '-'}</td>
+        <td class="num badge-withdraw">${isDep ? '-' : fmt(wd)}</td>
+        <td class="num"><strong>${fmt(bal)}</strong></td>
+        <td>${escapeHtml(t.receiver || '-')}</td>
+        <td>${escapeHtml(t.note || '-')}</td>
+        <td>${escapeHtml(t.transferTo || '-')}</td>
+      </tr>`;
+  }).join('');
+  tbody.innerHTML = rows + `
+    <tr class="total-row">
+      <td colspan="3">รวม</td>
+      <td class="num">${fmt(grandDeposit)}</td>
+      <td class="num">${fmt(grandWithdraw)}</td>
+      <td class="num">${fmt(grandBalance)}</td>
+      <td colspan="3"></td>
+    </tr>`;
 }
 
 function renderAll() {
   renderSummary();
-  renderSelects();
   renderStudents();
-  renderLedger();
+  renderLookup();
 }

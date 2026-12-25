@@ -1,4 +1,3 @@
-// ---------- ค่าคงที่ ----------
 const USERS_KEY = 'savings-users-v1';
 const SESSION_KEY = 'savings-session-v1';
 const DATA_PREFIX = 'savings-data-v2-';
@@ -7,7 +6,6 @@ let users = [];
 let currentUser = null;
 let state = { students: [], transactions: [] };
 
-// ---------- ตัวช่วย ----------
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const fmt = n => Number(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -28,7 +26,6 @@ function formatThaiDate(iso) {
   return `${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
 }
 
-// ---------- ผู้ใช้ ----------
 function loadUsers() {
   try { users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); }
   catch { users = []; }
@@ -44,8 +41,6 @@ function saveSession(id) {
   if (id) localStorage.setItem(SESSION_KEY, id);
   else localStorage.removeItem(SESSION_KEY);
 }
-
-// ---------- ข้อมูลการออม ----------
 function loadUserData() {
   if (!currentUser) { state = { students: [], transactions: [] }; return; }
   try {
@@ -59,8 +54,6 @@ function saveUserData() {
   if (!currentUser) return;
   localStorage.setItem(DATA_PREFIX + currentUser.id, JSON.stringify(state));
 }
-
-// ---------- ค้นหา/ยอด ----------
 function findStudent(id) { return state.students.find(s => s.id === id); }
 function findStudentByName(name) {
   const key = name.trim().toLowerCase();
